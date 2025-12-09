@@ -1,0 +1,1362 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="form-row">
+    <div class="form-column">
+      <div class="form-field">
+        <label for="siteName">
+          <i class="icon-folder"></i>
+          Site folder name
+        </label>
+        <div class="input-wrapper">
+          <input
+            id="siteName"
+            formControlName="siteName"
+            placeholder="เช่น BKC7584"
+          />
+          <span
+            *ngIf="form.get('siteName')?.valid && form.get('siteName')?.touched"
+            class="valid-icon"
+            >✓</span
+          >
+        </div>
+        <div
+          *ngIf="form.get('siteName')?.invalid && form.get('siteName')?.touched"
+          class="error-message"
+        >
+          <i class="icon-error"></i>
+          กรุณากรอก Site Name
+        </div>
+      </div>
+    </div>
+
+    <div class="form-column">
+      <div class="form-field">
+        <label for="cellName">
+          <i class="icon-cell"></i>
+          Cell name
+        </label>
+        <div class="input-wrapper">
+          <input
+            id="cellName"
+            formControlName="cellName"
+            placeholder="เช่น 2NB0"
+          />
+          <span
+            *ngIf="form.get('cellName')?.valid && form.get('cellName')?.touched"
+            class="valid-icon"
+            >✓</span
+          >
+        </div>
+        <div
+          *ngIf="form.get('cellName')?.invalid && form.get('cellName')?.touched"
+          class="error-message"
+        >
+          <i class="icon-error"></i>
+          กรุณากรอก Cell Name
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-column">
+      <div class="form-field">
+        <label for="band">
+          <i class="icon-band"></i>
+          Band
+        </label>
+        <div class="input-wrapper">
+          <select id="band" formControlName="band">
+            <option value="">Select Band</option>
+            <option *ngFor="let b of bandsList" [value]="b">{{ b }}</option>
+          </select>
+        </div>
+        <div
+          *ngIf="form.get('band')?.invalid && form.get('band')?.touched"
+          class="error-message"
+        >
+          <i class="icon-error"></i>
+          กรุณาเลือก Band
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-column">
+      <div class="form-field">
+        <label for="sector">
+          <i class="icon-sector"></i>
+          Sector (S01..S20)
+        </label>
+        <div class="input-wrapper">
+          <select id="sector" formControlName="sector">
+            <option *ngFor="let s of sectors" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- SPEED TEST -->
+  <div class="test-section">
+    <h4>
+      <i class="icon-speed"></i> Speed test (ต้องการ {{ required.speed }} รูป)
+    </h4>
+    <div class="file-input-section">
+      <input
+        type="file"
+        (change)="onFilesSelected($event, 'speed')"
+        multiple
+        accept="image/*"
+      />
+      <input
+        id="addMoreSpeed"
+        type="file"
+        style="display: none"
+        (change)="addMoreFiles($event, 'speed')"
+        multiple
+        accept="image/*"
+      />
+    </div>
+
+    <p class="file-count">
+      Selected:
+      <span [class.full]="selectedCount.speed === required.speed">{{
+        selectedCount.speed
+      }}</span
+      >/{{ required.speed }}
+    </p>
+
+    <div *ngIf="filesMap.speed.length > 0" class="file-list-container">
+      <div class="order-actions">
+        <button
+          type="button"
+          (click)="autoSortFiles('speed')"
+          class="action-btn"
+        >
+          เรียงตามชื่อ
+        </button>
+        <button
+          type="button"
+          (click)="previewFileOrder('speed')"
+          class="action-btn"
+        >
+          ดูลำดับ
+        </button>
+        <button
+          type="button"
+          (click)="resetFileOrder('speed')"
+          class="action-btn reset"
+        >
+          ลบทั้งหมด
+        </button>
+      </div>
+
+      <div class="file-list">
+        <div
+          *ngFor="let file of filesMap.speed; let i = index"
+          class="file-item"
+        >
+          <div class="file-header">
+            <span class="file-number">{{ i + 1 }}</span>
+            <span
+              class="file-status"
+              [class.correct]="getFileOrderHint('speed', i)"
+            >
+              {{ getFileOrderHint("speed", i) || "ไม่ระบุ" }}
+            </span>
+          </div>
+
+          <div class="file-preview-small">
+            <img [src]="getFilePreviewUrl(file)" [alt]="getFileName(file)" />
+          </div>
+
+          <div class="file-info">
+            <div class="file-name">{{ getFileName(file) }}</div>
+            <div class="file-details">{{ getFileSizeKB(file) }} KB</div>
+          </div>
+
+          <div class="file-controls">
+            <div class="order-controls">
+              <button
+                type="button"
+                (click)="moveFileUp('speed', i)"
+                [disabled]="i === 0"
+                class="order-btn"
+                title="เลื่อนขึ้น"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                (click)="moveFileDown('speed', i)"
+                [disabled]="i === filesMap.speed.length - 1"
+                class="order-btn"
+                title="เลื่อนลง"
+              >
+                ↓
+              </button>
+            </div>
+
+            <button
+              type="button"
+              (click)="removeFile('speed', i)"
+              class="remove-btn"
+              title="ลบ"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="selectedCount.speed < required.speed" class="info">
+        ℹ️ สามารถเลือกได้อีก {{ required.speed - selectedCount.speed }} ไฟล์
+        (ไม่จำเป็นต้องครบ)
+      </div>
+      <div *ngIf="selectedCount.speed === required.speed" class="success">
+        ✅ เลือกไฟล์ครบจำนวนสูงสุดแล้ว
+      </div>
+    </div>
+  </div>
+
+  <!-- CA TEST -->
+  <div class="test-section">
+    <h4><i class="icon-ca"></i> CA Test (ต้องการ {{ required.ca }} รูป)</h4>
+    <div class="file-input-section">
+      <input
+        type="file"
+        (change)="onFilesSelected($event, 'ca')"
+        multiple
+        accept="image/*"
+      />
+      <input
+        id="addMoreCA"
+        type="file"
+        style="display: none"
+        (change)="addMoreFiles($event, 'ca')"
+        multiple
+        accept="image/*"
+      />
+    </div>
+
+    <p class="file-count">
+      Selected:
+      <span [class.full]="selectedCount.ca === required.ca">{{
+        selectedCount.ca
+      }}</span
+      >/{{ required.ca }}
+    </p>
+
+    <div *ngIf="filesMap.ca.length > 0" class="file-list-container">
+      <div class="order-actions">
+        <button type="button" (click)="autoSortFiles('ca')" class="action-btn">
+          เรียงตามชื่อ
+        </button>
+        <button
+          type="button"
+          (click)="previewFileOrder('ca')"
+          class="action-btn"
+        >
+          ดูลำดับ
+        </button>
+        <button
+          type="button"
+          (click)="resetFileOrder('ca')"
+          class="action-btn reset"
+        >
+          ลบทั้งหมด
+        </button>
+      </div>
+
+      <div class="file-list">
+        <div *ngFor="let file of filesMap.ca; let i = index" class="file-item">
+          <div class="file-header">
+            <span class="file-number">{{ i + 1 }}</span>
+            <span
+              class="file-status"
+              [class.correct]="getFileOrderHint('ca', i)"
+            >
+              {{ getFileOrderHint("ca", i) || "ไม่ระบุ" }}
+            </span>
+          </div>
+
+          <div class="file-preview-small">
+            <img [src]="getFilePreviewUrl(file)" [alt]="getFileName(file)" />
+          </div>
+
+          <div class="file-info">
+            <div class="file-name">{{ getFileName(file) }}</div>
+            <div class="file-details">{{ getFileSizeKB(file) }} KB</div>
+          </div>
+
+          <div class="file-controls">
+            <div class="order-controls">
+              <button
+                type="button"
+                (click)="moveFileUp('ca', i)"
+                [disabled]="i === 0"
+                class="order-btn"
+                title="เลื่อนขึ้น"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                (click)="moveFileDown('ca', i)"
+                [disabled]="i === filesMap.ca.length - 1"
+                class="order-btn"
+                title="เลื่อนลง"
+              >
+                ↓
+              </button>
+            </div>
+
+            <button
+              type="button"
+              (click)="removeFile('ca', i)"
+              class="remove-btn"
+              title="ลบ"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="selectedCount.ca < required.ca" class="info">
+        ℹ️ สามารถเลือกได้อีก {{ required.ca - selectedCount.ca }} ไฟล์
+        (ไม่จำเป็นต้องครบ)
+      </div>
+      <div *ngIf="selectedCount.ca === required.ca" class="success">
+        ✅ เลือกไฟล์ครบจำนวนสูงสุดแล้ว
+      </div>
+    </div>
+  </div>
+
+  <!-- VoLTE TEST -->
+  <div class="test-section">
+    <h4>
+      <i class="icon-volte"></i> VoLTE Test (ต้องการ {{ required.volte }} รูป)
+    </h4>
+    <div class="file-input-section">
+      <input
+        type="file"
+        (change)="onFilesSelected($event, 'volte')"
+        multiple
+        accept="image/*"
+      />
+      <input
+        id="addMoreVoLTE"
+        type="file"
+        style="display: none"
+        (change)="addMoreFiles($event, 'volte')"
+        multiple
+        accept="image/*"
+      />
+    </div>
+
+    <p class="file-count">
+      Selected:
+      <span [class.full]="selectedCount.volte === required.volte">{{
+        selectedCount.volte
+      }}</span
+      >/{{ required.volte }}
+    </p>
+
+    <div *ngIf="filesMap.volte.length > 0" class="file-list-container">
+      <div class="order-actions">
+        <button
+          type="button"
+          (click)="autoSortFiles('volte')"
+          class="action-btn"
+        >
+          เรียงตามชื่อ
+        </button>
+        <button
+          type="button"
+          (click)="previewFileOrder('volte')"
+          class="action-btn"
+        >
+          ดูลำดับ
+        </button>
+        <button
+          type="button"
+          (click)="resetFileOrder('volte')"
+          class="action-btn reset"
+        >
+          ลบทั้งหมด
+        </button>
+      </div>
+
+      <div class="file-list">
+        <div
+          *ngFor="let file of filesMap.volte; let i = index"
+          class="file-item"
+        >
+          <div class="file-header">
+            <span class="file-number">{{ i + 1 }}</span>
+            <span
+              class="file-status"
+              [class.correct]="getFileOrderHint('volte', i)"
+              [class.moc]="i < 3"
+              [class.mtc]="i >= 3"
+            >
+              {{ getFileOrderHint("volte", i) || "ไม่ระบุ" }}
+            </span>
+          </div>
+
+          <div class="file-preview-small">
+            <img [src]="getFilePreviewUrl(file)" [alt]="getFileName(file)" />
+          </div>
+
+          <div class="file-info">
+            <div class="file-name">{{ getFileName(file) }}</div>
+            <div class="file-details">{{ getFileSizeKB(file) }} KB</div>
+          </div>
+
+          <div class="file-controls">
+            <div class="order-controls">
+              <button
+                type="button"
+                (click)="moveFileUp('volte', i)"
+                [disabled]="i === 0"
+                class="order-btn"
+                title="เลื่อนขึ้น"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                (click)="moveFileDown('volte', i)"
+                [disabled]="i === filesMap.volte.length - 1"
+                class="order-btn"
+                title="เลื่อนลง"
+              >
+                ↓
+              </button>
+            </div>
+
+            <button
+              type="button"
+              (click)="removeFile('volte', i)"
+              class="remove-btn"
+              title="ลบ"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="selectedCount.volte < required.volte" class="info">
+        ℹ️ สามารถเลือกได้อีก {{ required.volte - selectedCount.volte }} ไฟล์
+        (ไม่จำเป็นต้องครบ)
+      </div>
+      <div *ngIf="selectedCount.volte === required.volte" class="success">
+        ✅ เลือกไฟล์ครบจำนวนสูงสุดแล้ว
+      </div>
+    </div>
+  </div>
+
+  <!-- CSFB TEST -->
+  <div class="test-section">
+    <h4>
+      <i class="icon-csfb"></i> CSFB Test (ต้องการ {{ required.csfb }} รูป)
+    </h4>
+    <div class="file-input-section">
+      <input
+        type="file"
+        (change)="onFilesSelected($event, 'csfb')"
+        multiple
+        accept="image/*"
+      />
+      <input
+        id="addMoreCSFB"
+        type="file"
+        style="display: none"
+        (change)="addMoreFiles($event, 'csfb')"
+        multiple
+        accept="image/*"
+      />
+    </div>
+
+    <p class="file-count">
+      Selected:
+      <span [class.full]="selectedCount.csfb === required.csfb">{{
+        selectedCount.csfb
+      }}</span
+      >/{{ required.csfb }}
+    </p>
+
+    <div *ngIf="filesMap.csfb.length > 0" class="file-list-container">
+      <div class="order-actions">
+        <button
+          type="button"
+          (click)="autoSortFiles('csfb')"
+          class="action-btn"
+        >
+          เรียงตามชื่อ
+        </button>
+        <button
+          type="button"
+          (click)="previewFileOrder('csfb')"
+          class="action-btn"
+        >
+          ดูลำดับ
+        </button>
+        <button
+          type="button"
+          (click)="resetFileOrder('csfb')"
+          class="action-btn reset"
+        >
+          ลบทั้งหมด
+        </button>
+      </div>
+
+      <div class="file-list">
+        <div
+          *ngFor="let file of filesMap.csfb; let i = index"
+          class="file-item"
+        >
+          <div class="file-header">
+            <span class="file-number">{{ i + 1 }}</span>
+            <span
+              class="file-status"
+              [class.correct]="getFileOrderHint('csfb', i)"
+              [class.moc]="i < 3"
+              [class.mtc]="i >= 3"
+            >
+              {{ getFileOrderHint("csfb", i) || "ไม่ระบุ" }}
+            </span>
+          </div>
+
+          <div class="file-preview-small">
+            <img [src]="getFilePreviewUrl(file)" [alt]="getFileName(file)" />
+          </div>
+
+          <div class="file-info">
+            <div class="file-name">{{ getFileName(file) }}</div>
+            <div class="file-details">{{ getFileSizeKB(file) }} KB</div>
+          </div>
+
+          <div class="file-controls">
+            <div class="order-controls">
+              <button
+                type="button"
+                (click)="moveFileUp('csfb', i)"
+                [disabled]="i === 0"
+                class="order-btn"
+                title="เลื่อนขึ้น"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                (click)="moveFileDown('csfb', i)"
+                [disabled]="i === filesMap.csfb.length - 1"
+                class="order-btn"
+                title="เลื่อนลง"
+              >
+                ↓
+              </button>
+            </div>
+
+            <button
+              type="button"
+              (click)="removeFile('csfb', i)"
+              class="remove-btn"
+              title="ลบ"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="selectedCount.csfb < required.csfb" class="info">
+        ℹ️ สามารถเลือกได้อีก {{ required.csfb - selectedCount.csfb }} ไฟล์
+        (ไม่จำเป็นต้องครบ)
+      </div>
+      <div *ngIf="selectedCount.csfb === required.csfb" class="success">
+        ✅ เลือกไฟล์ครบจำนวนสูงสุดแล้ว
+      </div>
+    </div>
+  </div>
+
+  <!-- CELL RESELECTION -->
+  <div class="test-section">
+    <h4>
+      <i class="icon-cell-reselection"></i> Cell Reselection (ต้องการ
+      {{ required.cellReselection }} รูป)
+    </h4>
+    <div class="file-input-section">
+      <input
+        type="file"
+        (change)="onFilesSelected($event, 'cellReselection')"
+        multiple
+        accept="image/*"
+      />
+      <input
+        id="addMoreCellReselection"
+        type="file"
+        style="display: none"
+        (change)="addMoreFiles($event, 'cellReselection')"
+        multiple
+        accept="image/*"
+      />
+    </div>
+
+    <p class="file-count">
+      Selected:
+      <span
+        [class.full]="
+          selectedCount.cellReselection === required.cellReselection
+        "
+        >{{ selectedCount.cellReselection }}</span
+      >/{{ required.cellReselection }}
+    </p>
+
+    <div
+      *ngIf="filesMap.cellReselection.length > 0"
+      class="file-list-container"
+    >
+      <div class="order-actions">
+        <button
+          type="button"
+          (click)="autoSortFiles('cellReselection')"
+          class="action-btn"
+        >
+          เรียงตามชื่อ
+        </button>
+        <button
+          type="button"
+          (click)="previewFileOrder('cellReselection')"
+          class="action-btn"
+        >
+          ดูลำดับ
+        </button>
+        <button
+          type="button"
+          (click)="resetFileOrder('cellReselection')"
+          class="action-btn reset"
+        >
+          ลบทั้งหมด
+        </button>
+      </div>
+
+      <div class="file-list">
+        <div
+          *ngFor="let file of filesMap.cellReselection; let i = index"
+          class="file-item"
+        >
+          <div class="file-header">
+            <span class="file-number">{{ i + 1 }}</span>
+            <span
+              class="file-status"
+              [class.correct]="getFileOrderHint('cellReselection', i)"
+            >
+              {{ getFileOrderHint("cellReselection", i) || "ไม่ระบุ" }}
+            </span>
+          </div>
+
+          <div class="file-preview-small">
+            <img [src]="getFilePreviewUrl(file)" [alt]="getFileName(file)" />
+          </div>
+
+          <div class="file-info">
+            <div class="file-name">{{ getFileName(file) }}</div>
+            <div class="file-details">{{ getFileSizeKB(file) }} KB</div>
+          </div>
+
+          <div class="file-controls">
+            <div class="order-controls">
+              <button
+                type="button"
+                (click)="moveFileUp('cellReselection', i)"
+                [disabled]="i === 0"
+                class="order-btn"
+                title="เลื่อนขึ้น"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                (click)="moveFileDown('cellReselection', i)"
+                [disabled]="i === filesMap.cellReselection.length - 1"
+                class="order-btn"
+                title="เลื่อนลง"
+              >
+                ↓
+              </button>
+            </div>
+
+            <button
+              type="button"
+              (click)="removeFile('cellReselection', i)"
+              class="remove-btn"
+              title="ลบ"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        *ngIf="selectedCount.cellReselection < required.cellReselection"
+        class="info"
+      >
+        ℹ️ สามารถเลือกได้อีก
+        {{ required.cellReselection - selectedCount.cellReselection }} ไฟล์
+        (ไม่จำเป็นต้องครบ)
+      </div>
+      <div
+        *ngIf="selectedCount.cellReselection === required.cellReselection"
+        class="success"
+      >
+        ✅ เลือกไฟล์ครบจำนวนสูงสุดแล้ว
+      </div>
+    </div>
+  </div>
+
+  <!-- BESTROW TEST -->
+  <!-- BESTROW TEST -->
+  <div class="test-section walk-test-section">
+    <h4>
+      <i class="icon-bestrow"></i> Bestrow Test (ต้องการ
+      {{ required.bestrow }} ไฟล์)
+    </h4>
+    <div class="walk-test-info">
+      <p><strong>Floor:</strong> {{ form.value.floor || "กรุณากรอก Floor" }}</p>
+      <p>
+        <small
+          >ชื่อไฟล์: Bestrow_FLAT_{{ form.value.floor }}_{{
+            form.value.siteName
+          }}_MIMO_DL_1, Bestrow_FLAT_{{ form.value.floor }}_{{
+            form.value.siteName
+          }}_MIMO_DL_2, ...</small
+        >
+      </p>
+    </div>
+
+    <div class="file-input-section">
+      <input
+        type="file"
+        (change)="onFilesSelected($event, 'bestrow')"
+        multiple
+      />
+      <input
+        id="addMoreBestrow"
+        type="file"
+        style="display: none"
+        (change)="addMoreFiles($event, 'bestrow')"
+        multiple
+      />
+    </div>
+
+    <p class="file-count">
+      Selected:
+      <span [class.full]="selectedCount.bestrow === required.bestrow">{{
+        selectedCount.bestrow
+      }}</span
+      >/{{ required.bestrow }}
+    </p>
+
+    <div *ngIf="filesMap.bestrow.length > 0" class="file-list-container">
+      <div class="order-actions">
+        <button
+          type="button"
+          (click)="autoSortFiles('bestrow')"
+          class="action-btn"
+        >
+          เรียงตามชื่อ
+        </button>
+        <button
+          type="button"
+          (click)="previewFileOrder('bestrow')"
+          class="action-btn"
+        >
+          ดูลำดับ
+        </button>
+        <button
+          type="button"
+          (click)="resetFileOrder('bestrow')"
+          class="action-btn reset"
+        >
+          ลบทั้งหมด
+        </button>
+      </div>
+
+      <div class="file-list">
+        <!-- แก้ไข: ใช้ filesMap.bestrow แทน filesMap.elevator -->
+        <div
+          *ngFor="let fileWithFloor of filesMap.bestrow; let i = index"
+          class="file-item"
+        >
+          <div class="file-header">
+            <span class="file-number">{{ i + 1 }}</span>
+            <span
+              class="file-status"
+              [class.correct]="getFileOrderHint('bestrow', i)"
+            >
+              Bestrow_{{ i + 1 }}
+              <!-- แก้ไขจาก Elevator_ เป็น Bestrow_ -->
+            </span>
+          </div>
+
+          <div class="file-preview-small">
+            <!-- แก้ไข: ใช้ getFilePreviewUrl() และ getFileName() -->
+            <img
+              [src]="getFilePreviewUrl(fileWithFloor)"
+              [alt]="getFileName(fileWithFloor)"
+            />
+          </div>
+
+          <div class="file-info">
+            <!-- แก้ไข: ใช้ getFileName() -->
+            <div class="file-name">{{ getFileName(fileWithFloor) }}</div>
+            <div class="file-details">
+              <!-- แก้ไข: ใช้ getFileSizeKB() -->
+              {{ getFileSizeKB(fileWithFloor) }} KB
+            </div>
+            <!-- Floor Input สำหรับแต่ละไฟล์ -->
+            <div class="file-floor-input">
+              <label>Floor:</label>
+              <!-- แก้ไข: ใช้ onFloorChange() method ที่เราสร้าง -->
+              <input
+                type="text"
+                [value]="fileWithFloor.floor || ''"
+                (change)="
+                  setFileFloor('bestrow', i, $any($event.target).value || '')
+                "
+                placeholder="เช่น 4, 5, 8"
+                class="floor-input"
+              />
+            </div>
+          </div>
+
+          <div class="file-controls">
+            <div class="order-controls">
+              <button
+                type="button"
+                (click)="moveFileUp('bestrow', i)"
+                [disabled]="i === 0"
+                class="order-btn"
+                title="เลื่อนขึ้น"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                (click)="moveFileDown('bestrow', i)"
+                [disabled]="i === filesMap.switchInOutdoor.length - 1"
+                class="order-btn"
+                title="เลื่อนลง"
+              >
+                ↓
+              </button>
+            </div>
+
+            <button
+              type="button"
+              (click)="removeFile('bestrow', i)"
+              class="remove-btn"
+              title="ลบ"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="selectedCount.bestrow < required.bestrow" class="info">
+        ℹ️ สามารถเลือกได้อีก {{ required.bestrow - selectedCount.bestrow }} ไฟล์
+        (ไม่จำเป็นต้องครบ)
+      </div>
+      <div *ngIf="selectedCount.bestrow === required.bestrow" class="success">
+        ✅ เลือกไฟล์ครบจำนวนสูงสุดแล้ว
+      </div>
+    </div>
+  </div>
+
+  <!-- SWITCH INOUTDOOR TEST -->
+  <div class="test-section walk-test-section">
+    <h4>
+      <i class="icon-switch"></i> Switch InOutdoor Test (ต้องการ
+      {{ required.switchInOutdoor }} ไฟล์)
+    </h4>
+    <div class="walk-test-info">
+      <p><strong>Floor:</strong> {{ form.value.floor || "กรุณากรอก Floor" }}</p>
+      <p>
+        <small
+          >ชื่อไฟล์: Switch_InOutdoor_{{ form.value.floor }}_1,
+          Switch_InOutdoor_{{ form.value.floor }}_2, ...</small
+        >
+      </p>
+    </div>
+
+    <div class="file-input-section">
+      <input
+        type="file"
+        (change)="onFilesSelected($event, 'switchInOutdoor')"
+        multiple
+      />
+      <input
+        id="addMoreSwitch"
+        type="file"
+        style="display: none"
+        (change)="addMoreFiles($event, 'switchInOutdoor')"
+        multiple
+      />
+    </div>
+
+    <p class="file-count">
+      Selected:
+      <span
+        [class.full]="
+          selectedCount.switchInOutdoor === required.switchInOutdoor
+        "
+        >{{ selectedCount.switchInOutdoor }}</span
+      >/{{ required.switchInOutdoor }}
+    </p>
+
+    <div
+      *ngIf="filesMap.switchInOutdoor.length > 0"
+      class="file-list-container"
+    >
+      <div class="order-actions">
+        <button
+          type="button"
+          (click)="autoSortFiles('switchInOutdoor')"
+          class="action-btn"
+        >
+          เรียงตามชื่อ
+        </button>
+        <button
+          type="button"
+          (click)="previewFileOrder('switchInOutdoor')"
+          class="action-btn"
+        >
+          ดูลำดับ
+        </button>
+        <button
+          type="button"
+          (click)="resetFileOrder('switchInOutdoor')"
+          class="action-btn reset"
+        >
+          ลบทั้งหมด
+        </button>
+      </div>
+
+      <div class="file-list">
+        <div
+          *ngFor="let fileWithFloor of filesMap.bestrow; let i = index"
+          class="file-item"
+        >
+          <div class="file-header">
+            <span class="file-number">{{ i + 1 }}</span>
+            <span
+              class="file-status"
+              [class.correct]="getFileOrderHint('bestrow', i)"
+            >
+              switchInOutdoor_{{ i + 1 }}
+            </span>
+          </div>
+
+          <div class="file-preview-small">
+            <img
+              [src]="getFilePreviewUrl(fileWithFloor)"
+              [alt]="getFileName(fileWithFloor)"
+            />
+          </div>
+
+          <div class="file-info">
+            <!-- แก้ไข: ใช้ getFileName() -->
+            <div class="file-name">{{ getFileName(fileWithFloor) }}</div>
+            <div class="file-details">
+              <!-- แก้ไข: ใช้ getFileSizeKB() -->
+              {{ getFileSizeKB(fileWithFloor) }} KB
+            </div>
+            <!-- Floor Input สำหรับแต่ละไฟล์ -->
+            <div class="file-floor-input">
+              <label>Floor:</label>
+              <!-- แก้ไข: ใช้ onFloorChange() method ที่เราสร้าง -->
+              <input
+                type="text"
+                [value]="fileWithFloor.floor || ''"
+                (change)="
+                  setFileFloor('switchInOutdoor', i, $any($event.target).value || '')
+                "
+                placeholder="เช่น 4, 5, 8"
+                class="floor-input"
+              />
+            </div>
+          </div>
+
+          <div class="file-controls">
+            <div class="order-controls">
+              <button
+                type="button"
+                (click)="moveFileUp('switchInOutdoor', i)"
+                [disabled]="i === 0"
+                class="order-btn"
+                title="เลื่อนขึ้น"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                (click)="moveFileDown('switchInOutdoor', i)"
+                [disabled]="i === filesMap.switchInOutdoor.length - 1"
+                class="order-btn"
+                title="เลื่อนลง"
+              >
+                ↓
+              </button>
+            </div>
+
+            <button
+              type="button"
+              (click)="removeFile('switchInOutdoor', i)"
+              class="remove-btn"
+              title="ลบ"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        *ngIf="selectedCount.switchInOutdoor < required.switchInOutdoor"
+        class="info"
+      >
+        ℹ️ สามารถเลือกได้อีก
+        {{ required.switchInOutdoor - selectedCount.switchInOutdoor }} ไฟล์
+        (ไม่จำเป็นต้องครบ)
+      </div>
+      <div
+        *ngIf="selectedCount.switchInOutdoor === required.switchInOutdoor"
+        class="success"
+      >
+        ✅ เลือกไฟล์ครบจำนวนสูงสุดแล้ว
+      </div>
+    </div>
+  </div>
+
+  <!-- ELEVATOR TEST -->
+  <div class="test-section walk-test-section">
+    <h4>
+      <i class="icon-elevator"></i> Elevator Test (ต้องการ
+      {{ required.elevator }} รูป)
+    </h4>
+    <div class="walk-test-info">
+      <p>
+        <small>ชื่อไฟล์: Elevator_</small>
+      </p>
+      <p><small>สามารถกำหนด floor ให้แต่ละไฟล์ได้</small></p>
+    </div>
+
+    <div class="file-input-section">
+      <input
+        type="file"
+        #elevatorFileInput
+        (change)="onFilesSelected($event, 'elevator')"
+        multiple
+      />
+    </div>
+
+    <p class="file-count">
+      Selected:
+      <span [class.full]="selectedCount.elevator === required.elevator">{{
+        selectedCount.elevator
+      }}</span
+      >/{{ required.elevator }}
+    </p>
+
+    <div *ngIf="filesMap.elevator.length > 0" class="file-list-container">
+      <div class="order-actions">
+        <button
+          type="button"
+          (click)="autoSortFiles('elevator')"
+          class="action-btn"
+        >
+          เรียงตามชื่อ
+        </button>
+        <button
+          type="button"
+          (click)="previewFileOrder('elevator')"
+          class="action-btn"
+        >
+          ดูลำดับ
+        </button>
+        <button
+          type="button"
+          (click)="resetFileOrder('elevator')"
+          class="action-btn reset"
+        >
+          ลบทั้งหมด
+        </button>
+      </div>
+
+      <div class="file-list">
+        <div
+          *ngFor="let fileWithFloor of filesMap.elevator; let i = index"
+          class="file-item"
+        >
+          <div class="file-header">
+            <span class="file-number">{{ i + 1 }}</span>
+            <span
+              class="file-status"
+              [class.correct]="getFileOrderHint('elevator', i)"
+            >
+              Elevator_ {{ i + 1 }}
+            </span>
+          </div>
+
+          <div class="file-preview-small">
+            <img [alt]="fileWithFloor.file.name" />
+          </div>
+
+          <div class="file-info">
+            <div class="file-name">{{ fileWithFloor.file.name }}</div>
+            <div class="file-details">
+              {{ (fileWithFloor.file.size / 1024).toFixed(0) }} KB
+            </div>
+            <!-- Floor Input สำหรับแต่ละไฟล์ -->
+            <div class="file-floor-input">
+              <label>Floor:</label>
+              <input
+                type="text"
+                [value]="fileWithFloor.floor || ''"
+                (change)="
+                  setFileFloor('elevator', i, $any($event.target).value || '')
+                "
+                placeholder="เช่น 4, 5, 8"
+                class="floor-input"
+              />
+            </div>
+          </div>
+
+          <div class="file-controls">
+            <div class="order-controls">
+              <button
+                type="button"
+                (click)="moveFileUp('elevator', i)"
+                [disabled]="i === 0"
+                class="order-btn"
+                title="เลื่อนขึ้น"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                (click)="moveFileDown('elevator', i)"
+                [disabled]="i === filesMap.elevator.length - 1"
+                class="order-btn"
+                title="เลื่อนลง"
+              >
+                ↓
+              </button>
+            </div>
+
+            <button
+              type="button"
+              (click)="removeFile('elevator', i)"
+              class="remove-btn"
+              title="ลบ"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="selectedCount.elevator < required.elevator" class="info">
+        ℹ️ สามารถเลือกได้อีก
+        {{ required.elevator - selectedCount.elevator }} ไฟล์ (ไม่จำเป็นต้องครบ)
+      </div>
+      <div *ngIf="selectedCount.elevator === required.elevator" class="success">
+        ✅ เลือกไฟล์ครบจำนวนสูงสุดแล้ว
+      </div>
+    </div>
+  </div>
+
+  <!-- SPILLOVER TEST -->
+  <div class="test-section walk-test-section">
+    <h4>
+      <i class="icon-spillover"></i> Spillover Test (ต้องการ
+      {{ required.spillover }} ไฟล์)
+    </h4>
+    <div class="walk-test-info">
+      <p>
+        <strong>Site:</strong>
+        {{ form.value.siteName || "กรุณากรอก Site Name" }}
+      </p>
+      <p>
+        <small
+          >ชื่อไฟล์: Spillover_{{ form.value.siteName }}_1, Spillover_{{
+            form.value.siteName
+          }}_2, ...</small
+        >
+      </p>
+    </div>
+
+    <div class="file-input-section">
+      <input
+        type="file"
+        (change)="onFilesSelected($event, 'spillover')"
+        multiple
+      />
+      <input
+        id="addMoreSpillover"
+        type="file"
+        style="display: none"
+        (change)="addMoreFiles($event, 'spillover')"
+        multiple
+      />
+    </div>
+
+    <p class="file-count">
+      Selected:
+      <span [class.full]="selectedCount.spillover === required.spillover">{{
+        selectedCount.spillover
+      }}</span
+      >/{{ required.spillover }}
+    </p>
+
+    <div *ngIf="filesMap.spillover.length > 0" class="file-list-container">
+      <div class="order-actions">
+        <button
+          type="button"
+          (click)="autoSortFiles('spillover')"
+          class="action-btn"
+        >
+          เรียงตามชื่อ
+        </button>
+        <button
+          type="button"
+          (click)="previewFileOrder('spillover')"
+          class="action-btn"
+        >
+          ดูลำดับ
+        </button>
+        <button
+          type="button"
+          (click)="resetFileOrder('spillover')"
+          class="action-btn reset"
+        >
+          ลบทั้งหมด
+        </button>
+      </div>
+
+      <div class="file-list">
+        <div
+          *ngFor="let file of filesMap.spillover; let i = index"
+          class="file-item"
+        >
+          <div class="file-header">
+            <span class="file-number">{{ i + 1 }}</span>
+            <span
+              class="file-status"
+              [class.correct]="getFileOrderHint('spillover', i)"
+            >
+              Spillover
+            </span>
+          </div>
+
+          <div class="file-preview-small">
+            <img [src]="getFilePreviewUrl(file)" [alt]="getFileName(file)" />
+          </div>
+
+          <div class="file-info">
+            <div class="file-name">{{ getFileName(file) }}</div>
+            <div class="file-details">{{ getFileSizeKB(file) }} KB</div>
+          </div>
+
+          <div class="file-controls">
+            <div class="order-controls">
+              <button
+                type="button"
+                (click)="moveFileUp('spillover', i)"
+                [disabled]="i === 0"
+                class="order-btn"
+                title="เลื่อนขึ้น"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                (click)="moveFileDown('spillover', i)"
+                [disabled]="i === filesMap.spillover.length - 1"
+                class="order-btn"
+                title="เลื่อนลง"
+              >
+                ↓
+              </button>
+            </div>
+
+            <button
+              type="button"
+              (click)="removeFile('spillover', i)"
+              class="remove-btn"
+              title="ลบ"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="selectedCount.spillover < required.spillover" class="info">
+        ℹ️ สามารถเลือกได้อีก
+        {{ required.spillover - selectedCount.spillover }} ไฟล์
+        (ไม่จำเป็นต้องครบ)
+      </div>
+      <div
+        *ngIf="selectedCount.spillover === required.spillover"
+        class="success"
+      >
+        ✅ เลือกไฟล์ครบจำนวนสูงสุดแล้ว
+      </div>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- Summary and Actions -->
+  <div class="summary-section">
+    <button type="button" (click)="showSummary()" class="summary-btn">
+      📊 ดูสรุปไฟล์ทั้งหมด
+    </button>
+
+    <div class="upload-status success" *ngIf="form.valid">
+      ✅ พร้อมสร้าง ZIP ไฟล์แล้ว (สามารถสร้างได้แม้ไฟล์จะไม่ครบ)
+    </div>
+    <div class="upload-status error" *ngIf="form.invalid">
+      ⚠ กรุณากรอกข้อมูลให้ครบถ้วน
+    </div>
+  </div>
+
+  <button
+    type="button"
+    [disabled]="!form.valid"
+    (click)="prepareAndDownload()"
+    class="download-btn"
+  >
+    🗜️ Prepare & Download Zip
+  </button>
+  <!-- Loading Screen -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div class="loading-container">
+      <div class="loading-spinner"></div>
+      <p class="loading-message">{{ loadingMessage }}</p>
+      <div class="loading-tips">
+        <p>💡 กำลังประมวลผลไฟล์ทั้งหมด {{ getTotalFilesCount() }} ไฟล์</p>
+      </div>
+    </div>
+  </div>
+</form>
