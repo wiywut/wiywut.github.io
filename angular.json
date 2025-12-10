@@ -62,7 +62,7 @@
               "bezier-easing",
               "@ckeditor/ckeditor5-build-classic"
             ],
-            "outputPath": "preview",
+            "outputPath": "dist/synto/browser",
             "index": "src/index.html",
             "main": "src/main.ts",
             "polyfills": ["zone.js"],
